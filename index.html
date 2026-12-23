@@ -1421,7 +1421,7 @@ function snap(){clearTimeout(snap.k);snap.k=setTimeout(()=>requestAnimationFrame
 function kecil(){const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(hr.domElement,0,0,128,128);return c.toDataURL('image/png')}
 function doSnap(cuma){const o={},cy=C.rotation.y,py=C.position.y;for(const k in G)o[k]=G[k].rotation.clone();
  C.rotation.y=0;C.position.y=0;for(const k in G)G[k].rotation.set(0,0,0);hornFace();G.ra.rotation.z=-.07;G.la.rotation.z=.07;r15Pose('static',0,0,0,0,0,-.07,.07);
- const pv=PM&&PM.visible,sf=STF&&STF.visible;if(PM)PM.visible=false;if(STF)STF.visible=false;hr.render(sc,hc);if(PM)PM.visible=pv;if(STF)STF.visible=sf;const u=hr.domElement.toDataURL('image/png');
+ const pv=PM&&PM.visible,sf=STF&&STF.visible;if(PM)PM.visible=false;if(STF)STF.visible=false;hr.render(sc,hc);if(PM)PM.visible=pv;if(STF)STF.visible=sf;const u=cuma===true?kecil():hr.domElement.toDataURL('image/png');
  for(const k in G)G[k].rotation.copy(o[k]);C.rotation.y=cy;C.position.y=py;
  if(cuma===true)return u;
  if(window.SIAP&&!window.LIHAT)try{localStorage.setItem('av_foto'+AKK,kecil())}catch(e){}
@@ -1748,7 +1748,7 @@ const _rp=renderProf;renderProf=function(){_rp();renderFull()};
 
 renderProf();
 
-(async()=>{SHS.shirt=await load(IMG.shirt);SHS.shirt2=keyR(await load(IMG.shirt2),[[231,8,128,64],[217,485,64,64],[308,485,64,64]]);SHS.shirt3=await load(IMG.shirt3);SHS.shirt4=await load(IMG.shirt4);SHS.shirt5=await load(IMG.shirt5);FACE=await load(IMG.face);FACES.face=FACE;HEARTIMG=await load(IMG.heartfx);COINIMG=await load(IMG.coinfx);STARIMG=await load(IMG.starfx);CATHEAD=await load(IMG.cathead);for(const k of ['face2','face3','face4','face5','face6'])FACES[k]=await load(IMG[k]);CROWN=await load(IMG.crown);KB=await load(IMG.kb);KBT=await load(IMG.kbt);HORN=await load(IMG.horn);H3L=await load(IMG.horn3L);H3R=await load(IMG.horn3R);H2L=await load(IMG.horn2L);H2R=await load(IMG.horn2R);HL=await load(IMG.hornL);HR=await load(IMG.hornR);PAS.pants=key(await load(IMG.pants));PAS.pants2=key(await load(IMG.pants2));for(const k of['shirt','pants'])if(/^cu/.test(S.eq[k]||''))S.eq[k]=k;if(/^cu/.test(S.eq.bg||'')){S.eq.bg='kota';setBg()}try{localStorage.removeItem('av_custom'+AKK)}catch(e){}repaint();render();commit();window.SIAP=true;doSnap();requestAnimationFrame(loop)})();
+(async()=>{SHS.shirt=await load(IMG.shirt);SHS.shirt2=keyR(await load(IMG.shirt2),[[231,8,128,64],[217,485,64,64],[308,485,64,64]]);SHS.shirt3=await load(IMG.shirt3);SHS.shirt4=await load(IMG.shirt4);SHS.shirt5=await load(IMG.shirt5);FACE=await load(IMG.face);FACES.face=FACE;HEARTIMG=await load(IMG.heartfx);COINIMG=await load(IMG.coinfx);STARIMG=await load(IMG.starfx);CATHEAD=await load(IMG.cathead);for(const k of ['face2','face3','face4','face5','face6'])FACES[k]=await load(IMG[k]);CROWN=await load(IMG.crown);KB=await load(IMG.kb);KBT=await load(IMG.kbt);HORN=await load(IMG.horn);H3L=await load(IMG.horn3L);H3R=await load(IMG.horn3R);H2L=await load(IMG.horn2L);H2R=await load(IMG.horn2R);HL=await load(IMG.hornL);HR=await load(IMG.hornR);PAS.pants=key(await load(IMG.pants));PAS.pants2=key(await load(IMG.pants2));for(const k of['shirt','pants'])if(/^cu/.test(S.eq[k]||''))S.eq[k]=k;if(/^cu/.test(S.eq.bg||'')){S.eq.bg='kota';setBg()}try{localStorage.removeItem('av_custom'+AKK)}catch(e){}repaint();render();commit();window.SIAP=true;if(!localStorage.getItem('av_foto'+AKK))doSnap();else snap();requestAnimationFrame(loop)})();
 </script>
 <script>
 /* ---------- menu di bawah foto profil -> Penyesuaian Aksesori -> Avatar (atur posisi/ukuran) ---------- */
@@ -2552,22 +2552,25 @@ function lepas(){if(!mine)return;S.eq=mine;Object.assign(PF,myPF);mine=null;wind
 // simpan foto akun supaya tidak digambar ulang tiap daftar disegarkan
 var FOTOC=FOTOC||new Map();
 const antreFoto=new Map();let kerjaFoto=0;
-const kunciFoto=a=>a.k+'|'+JSON.stringify((AKUNDB[a.k]||{}).eq||a.eq||null);
+const kunciFoto=a=>JSON.stringify((AKUNDB[a.k]||{}).eq||a.eq||null);
 const sidik=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
 function foto(a){const key=kunciFoto(a),lama=ambil('av_foto_t_'+a.k);
  if(!FOTOC.has(key)&&lama.h===sidik(key))FOTOC.set(key,lama.u);
  a.face=FOTOC.get(key)||lama.u||'';
- if(!FOTOC.has(key)){antreFoto.set(key,a);if(!kerjaFoto)kerjaFoto=setTimeout(prosesFoto,0)}
- return '<img alt="" data-foto="'+encodeURIComponent(a.k)+'" src="'+(a.face||'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')+'">'}
+ if(!FOTOC.has(key)){antreFoto.set(key,a);if(!kerjaFoto)kerjaFoto=setTimeout(jadwalFoto,1500)}
+ return '<img alt="" data-foto="'+sidik(key)+'" src="'+(a.face||'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')+'">'}
+let sentuh=0;['pointerdown','pointermove','scroll'].forEach(n=>addEventListener(n,()=>sentuh=Date.now(),{capture:true,passive:true}));
+function jadwalFoto(){if(Date.now()-sentuh<1000){kerjaFoto=setTimeout(jadwalFoto,500);return}
+ window.requestIdleCallback?requestIdleCallback(prosesFoto,{timeout:2000}):prosesFoto()}
 // satu foto per giliran, supaya layar tidak macet
 function prosesFoto(){kerjaFoto=0;const x=antreFoto.entries().next().value;if(!x)return;
  if(window.SIAP&&!window.LIHAT&&!window.INGAME){const[key,a]=x;antreFoto.delete(key);
-  try{pasang(a);doSnap(true);const u=kecil();FOTOC.set(key,u);a.face=u;
-   try{localStorage.setItem('av_foto_t_'+a.k,JSON.stringify({h:sidik(key),u}))}catch(e){}
-   document.querySelectorAll('img[data-foto="'+encodeURIComponent(a.k)+'"]').forEach(e=>e.src=u)}
+  try{pasang(a);const u=doSnap(true);FOTOC.set(key,u);a.face=u;
+   for(const x of AKUN)if(kunciFoto(x)===key){x.face=u;try{localStorage.setItem('av_foto_t_'+x.k,JSON.stringify({h:sidik(key),u}))}catch(e){}}
+   document.querySelectorAll('img[data-foto="'+sidik(key)+'"]').forEach(e=>e.src=u)}
   catch(e){}
   finally{if(mine){S.eq=mine;Object.assign(PF,myPF);mine=null;window.LIHAT=false;repaint()}}}
- if(antreFoto.size)kerjaFoto=setTimeout(prosesFoto,window.SIAP?16:100)}
+ if(antreFoto.size)kerjaFoto=setTimeout(jadwalFoto,700)}
 const extra=(sel,cls)=>{const o=$(sel),n=o.cloneNode(false);n.removeAttribute('id');n.className=cls+' fr-only';o.after(n);return n};
 const stats=[extra('#psc .pst','pst'),extra('#pfull .pfst','pfst')];
 const bars=[[extra('#psc .pbt','pbt'),'pb2','pb3'],[extra('#pfull .pfbt','pfbt'),'','pfm']];
