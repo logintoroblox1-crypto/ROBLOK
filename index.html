@@ -1267,9 +1267,10 @@ function hornSide(i,W,H,map){const g=new T.Group(),iw=[223,216][i],ih=[406,411][
  g.add(new T.Mesh(tg,new T.MeshBasicMaterial({map,side:T.DoubleSide})));
  return g}
 function hornTex(){if(_hT)return _hT;return _hT=[HL,HR].map(im=>{const t=new T.Texture(im);t.needsUpdate=true;t.encoding=T.sRGBEncoding;t.anisotropy=4;return t})}
-function repaint(){for(const k in G)G[k].mesh.material.forEach((m,i)=>{const t=new T.CanvasTexture(paint(k,KS[i]));t.encoding=T.sRGBEncoding;t.anisotropy=4;m.map=t;m.needsUpdate=true});
- [G.hd,G.tor].forEach(p=>p.children.filter(c=>c.acc).forEach(c=>p.remove(c)));
- G.hd.mesh.visible=!S.eq.hl;G.rl.mesh.visible=!S.eq.kb;G.rl.children.filter(c=>c.kb).forEach(c=>G.rl.remove(c));
+function bebas(o){o.traverse(c=>{if(c.geometry)c.geometry.dispose();[].concat(c.material||[]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})})}
+function repaint(){for(const k in G)G[k].mesh.material.forEach((m,i)=>{const t=new T.CanvasTexture(paint(k,KS[i]));t.encoding=T.sRGBEncoding;t.anisotropy=4;if(m.map)m.map.dispose();m.map=t;m.needsUpdate=true});
+ [G.hd,G.tor].forEach(p=>p.children.filter(c=>c.acc).forEach(c=>{p.remove(c);bebas(c)}));
+ G.hd.mesh.visible=!S.eq.hl;G.rl.mesh.visible=!S.eq.kb;G.rl.children.filter(c=>c.kb).forEach(c=>{G.rl.remove(c);bebas(c)});
  if(S.eq.kb){const kg=new T.Group(),mo={shininess:25,specular:0x151515,side:T.DoubleSide};kg.kb=1;
    if(KBT){const tx=new T.Texture(KBT);tx.needsUpdate=true;tx.encoding=T.sRGBEncoding;tx.anisotropy=4;mo.map=tx}else mo.vertexColors=true;
    const km=new T.MeshPhongMaterial(mo);
@@ -1416,10 +1417,11 @@ const hr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:tr
 const hc=new T.PerspectiveCamera(30,1,.1,100);hc.position.set(0,4.45,6.4);hc.lookAt(0,4.3,0);
 /* tunda foto profil: tunggu perubahan berhenti dulu (debounce) baru dirender, biar nggak ngelag saat ganti item cepat-cepat */
 function snap(){clearTimeout(snap.k);snap.k=setTimeout(()=>requestAnimationFrame(doSnap),500)}
-function doSnap(){const o={},cy=C.rotation.y,py=C.position.y;for(const k in G)o[k]=G[k].rotation.clone();
+function doSnap(cuma){const o={},cy=C.rotation.y,py=C.position.y;for(const k in G)o[k]=G[k].rotation.clone();
  C.rotation.y=0;C.position.y=0;for(const k in G)G[k].rotation.set(0,0,0);hornFace();G.ra.rotation.z=-.07;G.la.rotation.z=.07;r15Pose('static',0,0,0,0,0,-.07,.07);
  const pv=PM&&PM.visible,sf=STF&&STF.visible;if(PM)PM.visible=false;if(STF)STF.visible=false;hr.render(sc,hc);if(PM)PM.visible=pv;if(STF)STF.visible=sf;const u=hr.domElement.toDataURL('image/png');
  for(const k in G)G[k].rotation.copy(o[k]);C.rotation.y=cy;C.position.y=py;
+ if(cuma===true)return u;
  $('#av').innerHTML='<img alt="Avatarmu" src="'+u+'">';document.querySelectorAll('.avp').forEach(e=>e.innerHTML='<img alt="Avatar" src="'+u+'">')}
 const fcm=new T.PerspectiveCamera(30,1,.1,100);fcm.position.set(0,3.2,15.5);fcm.lookAt(0,3.2,0);
 function snapFull(){let u='';const o={},cy=C.rotation.y,py=C.position.y;for(const k in G)o[k]=G[k].rotation.clone();
@@ -2546,7 +2548,19 @@ function pasang(a){window.LIHAT=true;mine=S.eq;myPF=Object.assign({},PF);
 function lepas(){if(!mine)return;S.eq=mine;Object.assign(PF,myPF);mine=null;window.LIHAT=false;$('#pchk').style.removeProperty('display');$('#pfchk').style.removeProperty('display');app.classList.remove('tmn');$('#pfull .pfa i').style.display='';repaint();renderProf();doSnap()}
 // simpan foto akun supaya tidak digambar ulang tiap daftar disegarkan
 var FOTOC=FOTOC||new Map();
-function foto(a){const key=a.k+'|'+JSON.stringify((AKUNDB[a.k]||{}).eq||a.eq||null);if(!a.face)a.face=FOTOC.get(key);if(!a.face){try{pasang(a);doSnap();a.face=$('#av img').src;FOTOC.set(key,a.face)}catch(e){}finally{lepas()}}return '<img alt="" src="'+a.face+'">'}
+const antreFoto=new Map();let kerjaFoto=0;
+const kunciFoto=a=>a.k+'|'+JSON.stringify((AKUNDB[a.k]||{}).eq||a.eq||null);
+function foto(a){const key=kunciFoto(a);a.face=FOTOC.get(key)||'';
+ if(!a.face){antreFoto.set(key,a);if(!kerjaFoto)kerjaFoto=setTimeout(prosesFoto,250)}
+ return '<img alt="" data-foto="'+encodeURIComponent(a.k)+'" src="'+(a.face||'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')+'">'}
+// satu foto per giliran, supaya layar tidak macet
+function prosesFoto(){kerjaFoto=0;const x=antreFoto.entries().next().value;if(!x)return;
+ if(!window.LIHAT&&!window.INGAME){const[key,a]=x;antreFoto.delete(key);
+  try{pasang(a);const u=doSnap(true);FOTOC.set(key,u);a.face=u;
+   document.querySelectorAll('img[data-foto="'+encodeURIComponent(a.k)+'"]').forEach(e=>e.src=u)}
+  catch(e){}
+  finally{if(mine){S.eq=mine;Object.assign(PF,myPF);mine=null;window.LIHAT=false;repaint()}}}
+ if(antreFoto.size)kerjaFoto=setTimeout(prosesFoto,150)}
 const extra=(sel,cls)=>{const o=$(sel),n=o.cloneNode(false);n.removeAttribute('id');n.className=cls+' fr-only';o.after(n);return n};
 const stats=[extra('#psc .pst','pst'),extra('#pfull .pfst','pfst')];
 const bars=[[extra('#psc .pbt','pbt'),'pb2','pb3'],[extra('#pfull .pfbt','pfbt'),'','pfm']];
@@ -2556,7 +2570,7 @@ function isi(){const a=cur,f=a.status=='teman';
  const label={teman:'Chat',minta:'Terima',terkirim:'Permintaan terkirim'}[a.status]||'Tambahkan Teman',biru=a.status=='main'||a.status=='minta';
  bars.forEach(([n,c,d])=>n.innerHTML='<button class="'+c+'"'+(biru?' style="background:var(--rbblue);color:#fff"':'')+'>'+label+'</button><button class="'+c+'">Tambahkan teman tepercaya</button><button class="'+d+'">•••</button>');
  $('#pfull .pfa i').style.display=f?'':'none';['#pchk','#pfchk'].forEach(q=>$(q).style.setProperty('display',a.chk?'block':'none','important'))}
-function buka(a){foto(a);cur=a;pasang(a);doSnap();app.classList.add('tmn');isi();openProf()}
+function buka(a){cur=a;pasang(a);doSnap();app.classList.add('tmn');isi();openProf()}
 bars.forEach(([n])=>n.onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b!==n.firstChild)return toast('Belum tersedia di demo');
  if(cur.status=='minta'){cur.status='teman';cur.teman=(cur.teman||0)+1;toast('Kalian sekarang berteman')}
@@ -2569,7 +2583,7 @@ const baris=(a,i)=>'<div class="org" data-i="'+i+'"><span class="fc">'+foto(a)+'
 list.innerHTML='<header><button data-x="back" aria-label="Kembali">‹</button><b>Cari teman</b></header><input id="cq" placeholder="Cari username" autocomplete="off" autocapitalize="off"><div id="hasil"></div>';
 const cq=list.querySelector('#cq');cq.oninput=()=>gambar();
 function gambar(){
- const t=cq.value.trim().replace(/^@/,'').toLowerCase(),bagian=(judul,cek,kosong)=>'<h6>'+judul+'</h6>'+(AKUN.map((a,i)=>cek(a)?baris(a,i):'').join('')||'<p>'+kosong+'</p>');
+ const t=cq.value.trim().replace(/^@/,'').toLowerCase(),bagian=(judul,cek,kosong)=>'<h6>'+judul+'</h6>'+(AKUN.map((a,i)=>[a,i]).filter(([a])=>cek(a)).slice(0,30).map(([a,i])=>baris(a,i)).join('')||'<p>'+kosong+'</p>');
  list.querySelector('#hasil').innerHTML=t?bagian('Hasil pencarian',a=>(a.user+' '+a.name).toLowerCase().includes(t),'Username tidak ditemukan.'):bagian('Permintaan pertemanan',a=>a.status=='minta','Belum ada permintaan.')+bagian('Pemain lain',a=>a.status=='main'||a.status=='terkirim','Belum ada pemain lain.');
  document.querySelectorAll('.frs .akun').forEach(e=>e.remove());
  const teman=AKUN.filter(a=>a.status=='teman');
