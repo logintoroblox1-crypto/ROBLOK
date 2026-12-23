@@ -1448,7 +1448,7 @@ function loop(now){if(window.INGAME){hornFace();fireUpdate(now);crownFx(now);hpF
  else if(a=='jump'){const j=Math.abs(s(t*3));y=j*1.7;raz=-(.3+2.3*j);laz=-raz;rlx=-.3*(1-j);llx=.3*(1-j)}
  else if(a=='kicau'){const c=t/.5,k=.5+.5*Math.tanh(2.2*s(2*Math.PI*(c+1)/8)),m=s(2*Math.PI*c);rax=-2.2*k;raz=-.15-(1-k)*(.5+.3*m);lax=-2.2*(1-k);laz=.15+k*(.5-.3*m);rlx=.18*s(Math.PI*c);llx=-rlx;y=.07*Math.abs(Math.cos(Math.PI*c));ry=.25*s(Math.PI*c)}
  const HOLD=!!(S.eq.hl&&S.eq.labu!==false)&&(P||!(app.classList.contains('home')||app.classList.contains('aks')));const STH=stafTampil();if((HOLD||STH)&&!R15B()){rax=-1.3;raz=-.08}if(P){lax=0;laz=0;if(!HOLD&&!STH){rax=0;raz=0}}if(F){laz=.2;lax=-.05;if(!HOLD&&!STH){raz=-.2;rax=-.05}}if(a!='kicau'&&PK){PK=0;r15EmReset()}G.ra.rotation.set(rax,0,raz);G.la.rotation.set(lax,0,laz);G.rl.rotation.set(rlx,0,F?-.04:0);G.ll.rotation.set(llx,0,F?.15:0);r15Pose(a,t,rax,lax,rlx,llx,raz,laz,Object.assign({},HOLD||STH?{pump:1}:null,F?{lz:[-.04,.15]}:null));if(a=='kicau'){PK=1;r15Emote('kicau',t)}G.hd.rotation.set(hx,0,hz);r15Head();
- C.position.y=y;C.rotation.y=(P?pyaw:yaw)+ry;hornFace();const ft=F?5000:now;fireUpdate(ft);crownFx(ft);hpFx(ft);coinFx(ft);upFx(ft);catFx(ft);pumpUpd(HOLD&&!STH,0,F?ft:null);stafUpd(STH,F?ft:null);if(P)pr.render(sc,pcam);else if(!app.classList.contains('home')){const dy=app.classList.contains('adj')?-.37:0;if(zoomBalik){AZ+=(1-AZ)*.16;AY*=.84;if(Math.abs(AZ-1)<.005&&Math.abs(AY)<.01){AZ=1;AY=0;zoomBalik=false}}zoomBg();const z=app.classList.contains('adj')?1:AZ,py=app.classList.contains('adj')?0:AY;cam.zoom=z;cam.updateProjectionMatrix();cam.position.y=2.75+dy+py;cam.lookAt(0,LY+dy+py,0);rd.render(sc,cam);cam.zoom=1;cam.updateProjectionMatrix();cam.position.y=2.75+dy;cam.lookAt(0,LY+dy,0);{const c=$('#avcari');if(c)c.style.visibility=mode=='o'?'hidden':''}if(typeof gizUpd=='function')gizUpd()}requestAnimationFrame(loop)}
+ C.position.y=y;C.rotation.y=(P?pyaw:yaw)+ry;hornFace();const ft=F?5000:now;fireUpdate(ft);crownFx(ft);hpFx(ft);coinFx(ft);upFx(ft);catFx(ft);pumpUpd(HOLD&&!STH,0,F?ft:null);stafUpd(STH,F?ft:null);if(P){if(now-(loop.pl||0)>30){loop.pl=now;pr.render(sc,pcam)}}else if(!app.classList.contains('home')){const dy=app.classList.contains('adj')?-.37:0;if(zoomBalik){AZ+=(1-AZ)*.16;AY*=.84;if(Math.abs(AZ-1)<.005&&Math.abs(AY)<.01){AZ=1;AY=0;zoomBalik=false}}zoomBg();const z=app.classList.contains('adj')?1:AZ,py=app.classList.contains('adj')?0:AY;cam.zoom=z;cam.updateProjectionMatrix();cam.position.y=2.75+dy+py;cam.lookAt(0,LY+dy+py,0);rd.render(sc,cam);cam.zoom=1;cam.updateProjectionMatrix();cam.position.y=2.75+dy;cam.lookAt(0,LY+dy,0);{const c=$('#avcari');if(c)c.style.visibility=mode=='o'?'hidden':''}if(typeof gizUpd=='function')gizUpd()}requestAnimationFrame(loop)}
 let dx=null,AZ=1,AY=0,cubit=null,zoomBalik=false;
 // latar ikut zoom sedikit
 const ukuranBg={};
@@ -1658,7 +1658,7 @@ $('#ban1').src=IMG.ban1;$('#ban2').src=IMG.ban2;{const m='url('+IMG.logo+') cent
 
 /* ---------- profil ---------- */
 let PM=null,pyaw=0;
-const pr=new T.WebGLRenderer({antialias:true,alpha:true});pr.setPixelRatio(Math.min(devicePixelRatio,2));pr.outputEncoding=T.sRGBEncoding;
+const pr=new T.WebGLRenderer({antialias:true,alpha:true});pr.setPixelRatio(Math.min(devicePixelRatio,1.5));pr.outputEncoding=T.sRGBEncoding;
 const pcam=new T.PerspectiveCamera(30,1.4,.1,100);pcam.position.set(0,2.85,14.6);pcam.lookAt(0,2.75,0);
 $('#p3d').prepend(pr.domElement);
 new ResizeObserver(()=>{const e=$('#p3d'),w=e.clientWidth,h=e.clientHeight;if(!w||!h)return;pr.setSize(w,h);pcam.aspect=w/h;pcam.updateProjectionMatrix()}).observe($('#p3d'));
@@ -1708,6 +1708,7 @@ $('#eOk').onclick=()=>{const n=$('#eN').value.trim(),u=$('#eU').value.trim().rep
  if(!n)return toast('Nama tidak boleh kosong');if(!/^[A-Za-z0-9_]{3,20}$/.test(u))return toast('Username 3-20 huruf/angka/_');
  PF.name=n;PF.user=u;PF.bio=b;try{localStorage.setItem('av_profil'+AKK,JSON.stringify(PF))}catch(e){}
  $('#pedit').hidden=true;renderProf();toast('Profil disimpan')};
+setTimeout(()=>{try{if(!window.INGAME&&!app.classList.contains('prof'))pr.render(sc,pcam)}catch(e){}},2500);
 /* ---------- profil lengkap ---------- */
 function renderFull(){
  $('#pfn').textContent=PF.name;$('#pfu').textContent='@'+PF.user;
@@ -1724,8 +1725,8 @@ const _rp=renderProf;renderProf=function(){_rp();renderFull()};
  window.openFull=function(){renderFull();const a=$('#pav');if(a)$('#pfav').innerHTML=a.innerHTML;
   $('#pfbio').classList.remove('open');$('#pfmore').textContent='lainnya';$('#pfs').scrollTop=0;set3(false);
   pfb.prepend(pr.domElement);pcam.position.set(0,2.9,12.3);pcam.lookAt(0,2.75,0);
-  app.classList.add('pfl');pr.setPixelRatio(Math.min(Math.max(devicePixelRatio*1.5,2),3));fitF();requestAnimationFrame(()=>{fitF();requestAnimationFrame(frameF)})};
- window.closeFull=function(){if(!app.classList.contains('pfl'))return;app.classList.remove('pfl');pr.setPixelRatio(Math.min(devicePixelRatio,2));
+  app.classList.add('pfl');pr.setPixelRatio(Math.min(devicePixelRatio,1.75));fitF();requestAnimationFrame(()=>{fitF();requestAnimationFrame(frameF)})};
+ window.closeFull=function(){if(!app.classList.contains('pfl'))return;app.classList.remove('pfl');pr.setPixelRatio(Math.min(devicePixelRatio,1.5));
   const e=$('#p3d');e.prepend(pr.domElement);pcam.position.set(0,2.85,14.6);pcam.lookAt(0,2.75,0);pyaw=0;
   const w=e.clientWidth,h=e.clientHeight;if(w&&h){pr.setSize(w,h);pcam.aspect=w/h;pcam.updateProjectionMatrix()}};
  new ResizeObserver(()=>{if(app.classList.contains('pfl'))fitF()}).observe(pfb);
