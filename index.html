@@ -2541,7 +2541,7 @@ const me=()=>AKUNDB[SESI]||{};
 function muat(){AKUN.length=0;if(!SESI)return;const m=me();
  for(const k in AKUNDB){const u=AKUNDB[k];if(k==SESI||u.ban)continue;const x=k==OWNER?'':'_'+k,pr=ambil('av_profil'+x),eq=ambil('av_state'+x).eq;
   const status=(m.teman||[]).includes(k)?'teman':(m.minta||[]).includes(k)?'minta':(u.minta||[]).includes(SESI)?'terkirim':'main';
-  AKUN.push({k,user:u.user,name:pr.name||u.user,bio:pr.bio||'',chk:u.chk,status,teman:(u.teman||[]).length,pengikut:u.pengikut!=null?u.pengikut:(k==OWNER?'89K':0),mengikuti:0,eq:eq||{shirt:'shirt',pants:'pants'}})}}
+  AKUN.push({k,user:u.user,name:pr.name||u.user,bio:pr.bio||'',chk:k==OWNER||u.chk,status,teman:(u.teman||[]).length,pengikut:u.pengikut!=null?u.pengikut:(k==OWNER?'89K':0),mengikuti:0,eq:eq||{shirt:'shirt',pants:'pants'}})}}
 const simpan=()=>{const m=me(),set=(o,f,v,on)=>{o[f]=(o[f]||[]).filter(x=>x!=v);if(on)o[f].push(v)};
  AKUN.forEach(a=>{const u=AKUNDB[a.k];set(m,'teman',a.k,a.status=='teman');set(u,'teman',SESI,a.status=='teman');set(m,'minta',a.k,a.status=='minta');set(u,'minta',SESI,a.status=='terkirim')});
  try{localStorage.setItem('av_akun',JSON.stringify(AKUNDB))}catch(e){}};
@@ -2799,7 +2799,7 @@ const bersih=v=>String(v==null?'':v).replace(/[<>"]/g,'').slice(0,500);
 const gambar=v=>/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(v)?v:'';
 const kirim=(ch,event,payload)=>{if(ch&&N.ok)ch.send({type:'broadcast',event,payload})};
 const VER={};
-async function cekCentang(u){const k=String(u).toLowerCase();if(k in VER)return VER[k];const r=await N.db.from('profil').select('verified').eq('username',k).maybeSingle();return VER[k]=!!(r.data&&r.data.verified)}
+async function cekCentang(u){const k=String(u).toLowerCase();if(k===OWNER)return true;if(k in VER)return VER[k];const r=await N.db.from('profil').select('verified').eq('username',k).maybeSingle();return VER[k]=!!(r.data&&r.data.verified)}
 const simpanDB=()=>{try{localStorage.setItem('av_akun',j(AKUNDB))}catch(e){}};
 const tambah=(o,f,v)=>{o[f]=(o[f]||[]).filter(x=>x!==v);o[f].push(v)},buang=(o,f,v)=>{o[f]=(o[f]||[]).filter(x=>x!==v)};
 let sedang=false,antre=Promise.resolve();
@@ -2842,7 +2842,7 @@ async function sinkron(){if(!N.db||sedang)return;sedang=true;
    if(AKUNDB[k].remote&&!!AKUNDB[k].ban!==x.banned){AKUNDB[k].ban=x.banned;ubah=true}
    const u=AKUNDB[k],r=t.data.find(r=>r.dari===k||r.ke===k),f=!!r&&r.status==='teman';
    atur(me,'teman',k,f);atur(u,'teman',SESI,f);atur(me,'minta',k,!!r&&!f&&r.dari===k);atur(u,'minta',SESI,!!r&&!f&&r.dari===SESI);
-   if(u.remote||!u.pass||k===OWNER){if(!!u.chk!==!!x.verified){u.chk=!!x.verified;ubah=true}
+   if(u.remote||!u.pass||k===OWNER){const v=k===OWNER||!!x.verified;if(!!u.chk!==v){u.chk=v;ubah=true}
     const sfx=k===OWNER?'':'_'+k,set=(key,field,val)=>{let o={};try{o=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}if(j(o[field])!==j(val)){o[field]=val;localStorage.setItem(key,j(o));ubah=true}};
     if(x.eq)set('av_state'+sfx,'eq',x.eq);if(x.name)set('av_profil'+sfx,'name',bersih(x.name))}}
   if(ubah){simpanDB();window.SEGARTEMAN&&SEGARTEMAN();if((me.minta||[]).length>sebelum)toast('Ada permintaan pertemanan baru')}
