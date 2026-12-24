@@ -2858,7 +2858,7 @@ function kartu(st){const punya=(st.own||[]).filter(x=>LIM.includes(x)),nilai=pun
  const sfx=SESI==OWNER?'':'_'+SESI,kunci=j(S.eq);let f={};try{f=JSON.parse(ls('av_kartu'+sfx)||'{}')}catch(e){}
  if(f.k!==kunci&&window.SIAP&&!window.LIHAT&&!window.INGAME&&!PV){
   if(snapThumb()){const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(hr.domElement,0,0,200,200);f={k:kunci,u:c.toDataURL('image/webp',.75)};try{localStorage.setItem('av_kartu'+sfx,j(f))}catch(e){}}}
- return{r:Math.floor(+st.coins||0),n:punya.length,v:nilai,img:f.u||''}}
+ return{r:Math.floor(+st.coins||0),n:punya.length,v:nilai,ids:punya,img:f.u||''}}
 async function kirimEq(){if(!N.db)return;try{const st=JSON.parse(localStorage.getItem('av_state'+(SESI==OWNER?'':'_'+SESI))||'{}')||{},eq=st.eq;if(!eq)return;
  if(!adaKartu){const c=await N.db.from('profil').select('kartu').limit(1);adaKartu=!c.error}
  if(adaKartu){const k=kartu(st);eq.pk=k}
