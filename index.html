@@ -1748,7 +1748,7 @@ const _rp=renderProf;renderProf=function(){_rp();renderFull()};
 
 renderProf();
 
-(async()=>{SHS.shirt=await load(IMG.shirt);SHS.shirt2=keyR(await load(IMG.shirt2),[[231,8,128,64],[217,485,64,64],[308,485,64,64]]);SHS.shirt3=await load(IMG.shirt3);SHS.shirt4=await load(IMG.shirt4);SHS.shirt5=await load(IMG.shirt5);FACE=await load(IMG.face);FACES.face=FACE;HEARTIMG=await load(IMG.heartfx);COINIMG=await load(IMG.coinfx);STARIMG=await load(IMG.starfx);CATHEAD=await load(IMG.cathead);for(const k of ['face2','face3','face4','face5','face6'])FACES[k]=await load(IMG[k]);CROWN=await load(IMG.crown);KB=await load(IMG.kb);KBT=await load(IMG.kbt);HORN=await load(IMG.horn);H3L=await load(IMG.horn3L);H3R=await load(IMG.horn3R);H2L=await load(IMG.horn2L);H2R=await load(IMG.horn2R);HL=await load(IMG.hornL);HR=await load(IMG.hornR);PAS.pants=key(await load(IMG.pants));PAS.pants2=key(await load(IMG.pants2));for(const k of['shirt','pants'])if(/^cu/.test(S.eq[k]||''))S.eq[k]=k;if(/^cu/.test(S.eq.bg||'')){S.eq.bg='kota';setBg()}try{localStorage.removeItem('av_custom'+AKK)}catch(e){}repaint();render();commit();window.SIAP=true;if(!localStorage.getItem('av_foto'+AKK))doSnap();else snap();requestAnimationFrame(loop)})();
+(async()=>{SHS.shirt=await load(IMG.shirt);SHS.shirt2=keyR(await load(IMG.shirt2),[[231,8,128,64],[217,485,64,64],[308,485,64,64]]);SHS.shirt3=await load(IMG.shirt3);SHS.shirt4=await load(IMG.shirt4);SHS.shirt5=await load(IMG.shirt5);FACE=await load(IMG.face);FACES.face=FACE;HEARTIMG=await load(IMG.heartfx);COINIMG=await load(IMG.coinfx);STARIMG=await load(IMG.starfx);CATHEAD=await load(IMG.cathead);for(const k of ['face2','face3','face4','face5','face6'])FACES[k]=await load(IMG[k]);CROWN=await load(IMG.crown);KB=await load(IMG.kb);KBT=await load(IMG.kbt);HORN=await load(IMG.horn);H3L=await load(IMG.horn3L);H3R=await load(IMG.horn3R);H2L=await load(IMG.horn2L);H2R=await load(IMG.horn2R);HL=await load(IMG.hornL);HR=await load(IMG.hornR);PAS.pants=key(await load(IMG.pants));PAS.pants2=key(await load(IMG.pants2));for(const k of['shirt','pants'])if(/^cu/.test(S.eq[k]||''))S.eq[k]=k;if(/^cu/.test(S.eq.bg||'')){S.eq.bg='kota';setBg()}try{localStorage.removeItem('av_custom'+AKK)}catch(e){}repaint();render();commit();window.SIAP=true;snap();window.SEGARTEMAN&&SEGARTEMAN();requestAnimationFrame(loop)})();
 </script>
 <script>
 /* ---------- menu di bawah foto profil -> Penyesuaian Aksesori -> Avatar (atur posisi/ukuran) ---------- */
@@ -2551,7 +2551,6 @@ function pasang(a){window.LIHAT=true;mine=S.eq;myPF=Object.assign({},PF);
 function lepas(){if(!mine)return;S.eq=mine;Object.assign(PF,myPF);mine=null;window.LIHAT=false;$('#pchk').style.removeProperty('display');$('#pfchk').style.removeProperty('display');app.classList.remove('tmn');$('#pfull .pfa i').style.display='';repaint();renderProf();doSnap()}
 // simpan foto akun supaya tidak digambar ulang tiap daftar disegarkan
 var FOTOC=FOTOC||new Map();
-const antreFoto=new Map();let kerjaFoto=0;
 const kunciFoto=a=>JSON.stringify((AKUNDB[a.k]||{}).eq||a.eq||null);
 const sidik=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
 function foto(a){const key=kunciFoto(a),lama=ambil('av_foto_t_'+a.k);
@@ -2559,18 +2558,21 @@ function foto(a){const key=kunciFoto(a),lama=ambil('av_foto_t_'+a.k);
  a.face=FOTOC.get(key)||lama.u||'';
  if(!FOTOC.has(key)){antreFoto.set(key,a);if(!kerjaFoto)kerjaFoto=setTimeout(jadwalFoto,1500)}
  return '<img alt="" data-foto="'+sidik(key)+'" src="'+(a.face||'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')+'">'}
-let sentuh=0;['pointerdown','pointermove','scroll'].forEach(n=>addEventListener(n,()=>sentuh=Date.now(),{capture:true,passive:true}));
+const antreFoto=new Map();let kerjaFoto=0,sentuh=0;
+['pointerdown','pointermove','scroll'].forEach(n=>addEventListener(n,()=>sentuh=Date.now(),{capture:true,passive:true}));
 function jadwalFoto(){if(Date.now()-sentuh<1000){kerjaFoto=setTimeout(jadwalFoto,500);return}
  window.requestIdleCallback?requestIdleCallback(prosesFoto,{timeout:2000}):prosesFoto()}
-// satu foto per giliran, supaya layar tidak macet
+/* satu foto 3D per giliran */
 function prosesFoto(){kerjaFoto=0;const x=antreFoto.entries().next().value;if(!x)return;
  if(window.SIAP&&!window.LIHAT&&!window.INGAME){const[key,a]=x;antreFoto.delete(key);
-  try{pasang(a);const u=doSnap(true);FOTOC.set(key,u);a.face=u;
-   for(const x of AKUN)if(kunciFoto(x)===key){x.face=u;try{localStorage.setItem('av_foto_t_'+x.k,JSON.stringify({h:sidik(key),u}))}catch(e){}}
-   document.querySelectorAll('img[data-foto="'+sidik(key)+'"]').forEach(e=>e.src=u)}
-  catch(e){}
+  try{pasang(a);simpanFoto(a)}catch(e){}
   finally{if(mine){S.eq=mine;Object.assign(PF,myPF);mine=null;window.LIHAT=false;repaint()}}}
  if(antreFoto.size)kerjaFoto=setTimeout(jadwalFoto,700)}
+/* foto 3D asli dibuat sekali saat profil teman dibuka, lalu disimpan */
+function simpanFoto(a){if(!window.SIAP)return;const key=kunciFoto(a);if(FOTOC.has(key))return;
+ try{const u=doSnap(true);FOTOC.set(key,u);
+  for(const x of AKUN)if(kunciFoto(x)===key){x.face=u;try{localStorage.setItem('av_foto_t_'+x.k,JSON.stringify({h:sidik(key),u}))}catch(e){}}
+  document.querySelectorAll('img[data-foto="'+sidik(key)+'"]').forEach(e=>e.src=u)}catch(e){}}
 const extra=(sel,cls)=>{const o=$(sel),n=o.cloneNode(false);n.removeAttribute('id');n.className=cls+' fr-only';o.after(n);return n};
 const stats=[extra('#psc .pst','pst'),extra('#pfull .pfst','pfst')];
 const bars=[[extra('#psc .pbt','pbt'),'pb2','pb3'],[extra('#pfull .pfbt','pfbt'),'','pfm']];
@@ -2580,7 +2582,7 @@ function isi(){const a=cur,f=a.status=='teman';
  const label={teman:'Chat',minta:'Terima',terkirim:'Permintaan terkirim'}[a.status]||'Tambahkan Teman',biru=a.status=='main'||a.status=='minta';
  bars.forEach(([n,c,d])=>n.innerHTML='<button class="'+c+'"'+(biru?' style="background:var(--rbblue);color:#fff"':'')+'>'+label+'</button><button class="'+c+'">Tambahkan teman tepercaya</button><button class="'+d+'">•••</button>');
  $('#pfull .pfa i').style.display=f?'':'none';['#pchk','#pfchk'].forEach(q=>$(q).style.setProperty('display',a.chk?'block':'none','important'))}
-function buka(a){cur=a;pasang(a);doSnap();app.classList.add('tmn');isi();openProf()}
+function buka(a){cur=a;pasang(a);simpanFoto(a);doSnap();app.classList.add('tmn');isi();openProf()}
 bars.forEach(([n])=>n.onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b!==n.firstChild)return toast('Belum tersedia di demo');
  if(cur.status=='minta'){cur.status='teman';cur.teman=(cur.teman||0)+1;toast('Kalian sekarang berteman')}
@@ -2849,7 +2851,18 @@ async function sinkron(){if(!N.db||sedang)return;sedang=true;
  }catch(e){N.err=e.message;toast('Server: '+e.message);srvStat()}
  sedang=false}
 let eqAkhir='';
-async function kirimEq(){if(!N.db)return;try{const eq=(JSON.parse(localStorage.getItem('av_state'+(SESI==OWNER?'':'_'+SESI))||'{}')||{}).eq;if(!eq||j(eq)===eqAkhir)return;const r=await N.db.rpc('simpan_eq',{p_user:SESI,p_token:token,p_eq:eq});if(r.error)toast('Server: '+r.error.message);else eqAkhir=j(eq)}catch(e){}}
+/* kartu leaderboard: robux, item limited, dan foto badan 2D (digambar sekali tiap avatar berubah) */
+const LIM=['crown','hpbar','coin','oneup','cat','horn','horn2','horn3'];
+let adaKartu=null;
+function kartu(st){const punya=(st.own||[]).filter(x=>LIM.includes(x)),nilai=punya.reduce((t,id)=>t+((IT.find(i=>i.id===id)||{}).p||0),0);
+ const sfx=SESI==OWNER?'':'_'+SESI,kunci=j(S.eq);let f={};try{f=JSON.parse(ls('av_kartu'+sfx)||'{}')}catch(e){}
+ if(f.k!==kunci&&window.SIAP&&!window.LIHAT&&!window.INGAME&&!PV){
+  if(snapThumb()){const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(hr.domElement,0,0,200,200);f={k:kunci,u:c.toDataURL('image/webp',.75)};try{localStorage.setItem('av_kartu'+sfx,j(f))}catch(e){}}}
+ return{r:Math.floor(+st.coins||0),n:punya.length,v:nilai,img:f.u||''}}
+async function kirimEq(){if(!N.db)return;try{const st=JSON.parse(localStorage.getItem('av_state'+(SESI==OWNER?'':'_'+SESI))||'{}')||{},eq=st.eq;if(!eq)return;
+ if(!adaKartu){const c=await N.db.from('profil').select('kartu').limit(1);adaKartu=!c.error}
+ if(adaKartu){const k=kartu(st);eq.pk=k}
+ if(j(eq)===eqAkhir)return;const r=await N.db.rpc('simpan_eq',{p_user:SESI,p_token:token,p_eq:eq});if(r.error)toast('Server: '+r.error.message);else eqAkhir=j(eq)}catch(e){}}
 window.TEMAN=(k,a)=>{antre=antre.then(async()=>{if(!N.db)await connect();if(!N.db){toast(SRVERR());return}while(sedang)await new Promise(r=>setTimeout(r,100));const r=await aksi(k,a);if(r.error)toast('Server: '+r.error.message);await sinkron()}).catch(e=>toast('Server: '+e.message))};
 function lobiSync(st){on({t:'online',list:Object.keys(st)})}
 function net(o){if(!N.ok)return;
