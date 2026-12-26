@@ -2717,6 +2717,10 @@ window.SEGARTEMAN=()=>{if(window.LIHAT){const m=me();AKUN.forEach(a=>{const u=AK
 #login p{min-height:1.4em;margin:calc(-30*var(--k)) 0 calc(20*var(--k));font-size:calc(22*var(--k));color:#ff8a8a}
 #set{position:fixed;inset:0;z-index:9997;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}#set .bx{width:min(100vw,480px);background:var(--bg);color:var(--fg);border-radius:14px 14px 0 0;padding:16px}#set button{display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:8px;background:#8883;color:inherit;font:inherit}
 #cq{width:100%;box-sizing:border-box;margin-top:12px;padding:10px;border-radius:8px;border:1px solid #8886;background:none;color:inherit;font:inherit}
+#adm{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center}
+#adm .bx{background:var(--bg);color:var(--fg);width:min(92vw,380px);max-height:88vh;overflow:auto;border-radius:12px;padding:16px}
+#adm input,#adm button{font:inherit;box-sizing:border-box;border-radius:8px;border:1px solid #8886;padding:9px;background:none;color:inherit}
+#adm input{width:100%;margin-top:8px}#adm .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#adm li{font-size:13px;cursor:pointer;padding:3px 0}
 </style>
 <script>
 (function(){
@@ -2788,7 +2792,32 @@ const T2=el('<div id="set"><div class="bx"><b>Pengaturan</b>'+(me.admin?'<button
 document.querySelector('#dwr [data-n="Pengaturan"]').addEventListener('click',e=>{e.stopImmediatePropagation();closeD();bukaSet()},true);
 T2.onclick=e=>{const x=e.target.dataset.s;if(!x)return;T2.style.display='';if(x=='out')masuk('');if(x=='tema'){document.querySelector('#dwr').className='';$('#hmenu').blur();markTheme();$('#tmenu').hidden=false}if(x=='adm')bukaAdmin()};
 let bukaAdmin=()=>{};
-if(me.admin)bukaAdmin=()=>{location.href='admin.html'};
+if(!me.admin)return;
+const A=el('<div id="adm"><div class="bx"><b>Panel Admin</b><select id="am" style="width:100%;margin-top:8px;font:inherit;padding:10px;border-radius:8px;border:1px solid #8886;background:var(--bg);color:var(--fg)"><option value="1">Satu player (username)</option><option value="all">Semua player</option></select><input id="au" placeholder="Username player"><input id="an" type="number" min="1" placeholder="Jumlah Robux"><input id="af" type="number" min="0" placeholder="Jumlah Followers"><div class="g"><button data-a="kirim">Kirim Robux</button><button data-a="tarik">Tarik Robux</button><button data-a="fol">Atur Followers</button><button data-a="semua">Robux + Followers</button><button data-a="chk">Centang biru on/off</button><button data-a="admin">Admin on/off</button><button data-a="ban">Ban / Unban</button><button data-a="x">Tutup</button></div><ul id="al"></ul></div></div>');
+const q=x=>A.querySelector(x);
+const daftarAkun=async()=>{const ul=q('#al');if(!window.DAFTARSERVER){ul.innerHTML='<li>'+esc(window.SRVERR?SRVERR():'Server belum terhubung')+'</li>';return}
+ const r=await window.DAFTARSERVER();if(r.error){ul.innerHTML='<li>'+esc(r.error.message)+'</li>';return}
+ ul.innerHTML=r.data.map(a=>'<li data-u="'+esc(a.username)+'">'+esc(a.username)+(a.verified?' ✔':'')+(a.is_admin?' [admin]':'')+(a.banned?' [ban]':'')+' · '+fmtF(a.pengikut!=null?a.pengikut:(a.username==OWNER?'89K':0))+' pengikut</li>').join('')};
+q('#al').onclick=e=>{const u=e.target.dataset.u;if(u){q('#am').value='1';q('#am').onchange();q('#au').value=u}};
+q('#am').onchange=()=>{q('#au').style.display=q('#am').value=='all'?'none':''};
+bukaAdmin=()=>{daftarAkun();A.style.display='flex'};
+let yakin='',proses=false;
+A.onclick=async e=>{const x=e.target.dataset.a;if(!x)return;if(x=='x'){yakin='';return A.style.display=''}
+ if(proses)return;if(!window.ADMINSERVER)return toast(window.SRVERR?SRVERR():'Server belum terhubung');
+ const all=q('#am').value=='all',k1=q('#au').value.trim().replace(/^@/,'').toLowerCase();
+ if(!all&&!k1)return toast('Isi username');
+ const pakaiR=x=='kirim'||x=='tarik'||x=='semua',pakaiF=x=='fol'||x=='semua';
+ const n=Math.floor(+q('#an').value),vf=q('#af').value.trim(),f=Math.min(Math.floor(+vf),2e9);
+ if(pakaiR&&!(n>0))return toast('Isi jumlah Robux');
+ if(pakaiF&&(vf===''||!(f>=0)))return toast('Isi jumlah followers');
+ if(all){const tanda=[x,n,f].join('|');if(yakin!=tanda){yakin=tanda;return toast('Ketuk sekali lagi untuk terapkan ke SEMUA player')}}
+ yakin='';proses=true;
+ try{const r=await window.ADMINSERVER(x,all?null:k1,pakaiR?n:null,pakaiF?f:null);
+  if(r.error)toast('Gagal: '+r.error.message);
+  else if(!r.data)toast('Player tidak ditemukan di server');
+  else{toast('Berhasil: '+(all?r.data+' player':k1));daftarAkun()}
+ }catch(err){toast('Gagal: '+err.message)}
+ proses=false};
 })();
 </script>
 <style>
